@@ -1,0 +1,103 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-global-collection-dashboard
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamicollectiondashboard.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-global-collection-dashboard")
+  (:iri-base "https://itonami.cloud/ns/itonami-collection-dashboard#")
+
+  (class :itonami-collection-dashboard/CollectionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/collectionName :itonami-collection-dashboard/collectionDate :itonami-collection-dashboard/status :itonami-collection-dashboard/itemCount :itonami-collection-dashboard/isVerified])
+    (:invariant "A CollectionRecord with isVerified=true must not transition to status 'pending'.")
+    (:meaning "Governs the state transitions of a CollectionRecord from active through archived."))
+
+  (class :itonami-collection-dashboard/StorageLocation
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/cid :itonami-collection-dashboard/locationPath :itonami-collection-dashboard/sizeBytes :itonami-collection-dashboard/lastSyncedAt])
+    (:invariant "Every CollectionRecord must have at least one DataladPointer with isActive=true.")
+    (:meaning "Ensures that every CollectionRecord has at least one active DataladPointer."))
+
+  (class :itonami-collection-dashboard/DataladPointer
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/pointerPath :itonami-collection-dashboard/remoteUrl :itonami-collection-dashboard/datasetVersion :itonami-collection-dashboard/isActive])
+    (:invariant "A StorageLocation's locationPath must reference yataverse.com awai fs, never a GitHub blob URL.")
+    (:meaning "Enforces the data storage policy that binary data resides on yataverse.com awai fs, not in the repository."))
+
+  (class :itonami-collection-dashboard/DashboardSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/snapshotTimestamp :itonami-collection-dashboard/totalCollections :itonami-collection-dashboard/totalItems :itonami-collection-dashboard/isStale])
+    (:invariant "A DashboardSnapshot with isStale=false must have a snapshotTimestamp within the last 24 hours.")
+    (:meaning "Tracks whether a DashboardSnapshot reflects current collection state."))
+
+  (class :itonami-collection-dashboard/DataLocationEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/cid :itonami-collection-dashboard/locationDescription :itonami-collection-dashboard/addedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An entry in docs/data-locations.md recording CID-to-location mappings for awai fs data."))
+
+  (relation :itonami-collection-dashboard/collectionHasStorageLocation
+    (:from :itonami-collection-dashboard/CollectionRecord)
+    (:to :itonami-collection-dashboard/StorageLocation)
+    (:foreign-key :itonami-collection-dashboard/entityId))
+
+  (relation :itonami-collection-dashboard/collectionHasDataladPointer
+    (:from :itonami-collection-dashboard/CollectionRecord)
+    (:to :itonami-collection-dashboard/DataladPointer)
+    (:foreign-key :itonami-collection-dashboard/entityId))
+
+  (relation :itonami-collection-dashboard/storageLocationHasDataEntry
+    (:from :itonami-collection-dashboard/StorageLocation)
+    (:to :itonami-collection-dashboard/DataLocationEntry)
+    (:foreign-key :itonami-collection-dashboard/entityId))
+
+  (relation :itonami-collection-dashboard/dashboardSnapshotCoversCollection
+    (:from :itonami-collection-dashboard/DashboardSnapshot)
+    (:to :itonami-collection-dashboard/CollectionRecord)
+    (:foreign-key :itonami-collection-dashboard/entityId))
+
+  (action :itonami-collection-dashboard/mark-collection-verified
+    (:target :itonami-collection-dashboard/CollectionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete."))
+
+  (action :itonami-collection-dashboard/archive-collection
+    (:target :itonami-collection-dashboard/CollectionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a collection record's status to 'archived' when it is no longer actively maintained."))
+
+  (action :itonami-collection-dashboard/refresh-dashboard-snapshot
+    (:target :itonami-collection-dashboard/DashboardSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp."))
+
+  (action :itonami-collection-dashboard/register-data-location
+    (:target :itonami-collection-dashboard/DataLocationEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds a new CID-to-location mapping entry to the data locations documentation."))
+
+  (action :itonami-collection-dashboard/deactivate-datalad-pointer
+    (:target :itonami-collection-dashboard/DataladPointer)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets isActive to false on a datalad pointer, marking it as no longer the active reference for its collection."))
+
+)
