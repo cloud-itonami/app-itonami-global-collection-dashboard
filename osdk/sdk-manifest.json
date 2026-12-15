@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-global-collection-dash-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiGlobalCollectionDashboard",
+  "ontologySha256": "d2e792bf53ef67d5c87f88a47a3b2729b24e2d8d521a8c2869f1f8e309388fdb",
+  "ontologyMetadataSha256": "ce1c1b406165c5925b70b598d850b5f23350254644e30430f9bc33837e5e63df",
+  "sdkTreeSha256": "426a651579836f35dba5cbb55249dae5bd57946924e048f5346932bb074a765f",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "3b0be64dfd9006e10b14902b55f2653affd07252b469dc6a928dd088105e9b7c"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "6a598a5d6287022302f6418a03673e65abf5aaf339a3a0e0298304c227f70b24"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "b9bc69de78c188c90a57ded2138f129d0e490923d096314f8194e3fa118753a3"
+    },
+    {
+      "path": "sdk/ontology/actions/archiveCollection.ts",
+      "sha256": "6187069ff26c34d4387b68c0c137572fd294419b345f556ba408241123cbea5f"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateDataladPointer.ts",
+      "sha256": "16884c495bea5803962951df31e178c7759d825e25c69f4bf359b9ef22624c22"
+    },
+    {
+      "path": "sdk/ontology/actions/markCollectionVerified.ts",
+      "sha256": "ba81d075b2c337b2249711e41161ff233d10066cff3157357f350bfb20935b61"
+    },
+    {
+      "path": "sdk/ontology/actions/refreshDashboardSnapshot.ts",
+      "sha256": "0a8730296ac6c3b0b8712a8ba5477e56c11693b182b4ceda8f024cbbe91d24ab"
+    },
+    {
+      "path": "sdk/ontology/actions/registerDataLocation.ts",
+      "sha256": "ce3a14938b4981947772a4344750a1a3d0882f2b5290fe47cd18922fd36d409f"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "9d082e55290c8ae5a6d55879b091b4d76f0f350fcb6e9e3054fdecb5cfe3d56b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "97c97d3dba76e9d03aed36a65485c9443ea4e7d75771d3373770908f3280f3f6"
+    },
+    {
+      "path": "sdk/ontology/objects/CollectionRecord.ts",
+      "sha256": "9090d1f253fd051adb0ca502095ed61074d5caad0ffb82ab1c3cbee8f329bf92"
+    },
+    {
+      "path": "sdk/ontology/objects/DashboardSnapshot.ts",
+      "sha256": "cec3df59578d3b48700bf36df294ae1ffb1f8e86895ac7123f7c0f9ed4850e64"
+    },
+    {
+      "path": "sdk/ontology/objects/DataLocationEntry.ts",
+      "sha256": "56d280c1750fd68136e3f010ea61f6bf78ff01e0390af82e5408c16c981078af"
+    },
+    {
+      "path": "sdk/ontology/objects/DataladPointer.ts",
+      "sha256": "55b731fd463b29be3f7f91e07a41014913bb61e077f2231494ad89ab489e1fa2"
+    },
+    {
+      "path": "sdk/ontology/objects/StorageLocation.ts",
+      "sha256": "47ad730dbbe37296b2bf584b0eaa9f26591b3aa284c5b8efe40972f33c62bcde"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
