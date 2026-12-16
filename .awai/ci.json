@@ -1,0 +1,19 @@
+{
+  "schema": "awai-repo-ci.v1",
+  "image": "awai-ci-node24:20261216",
+  "jobs": [
+    {
+      "id": "test",
+      "steps": [
+        {
+          "id": "step-4",
+          "run": "npm test"
+        }
+      ],
+      "install": [
+        "npm ci"
+      ],
+      "workdir": "app"
+    }
+  ]
+}
