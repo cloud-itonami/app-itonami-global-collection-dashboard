@@ -11,7 +11,7 @@
         }
       ],
       "install": [
-        "cd app && npm ci"
+        "npm ci"
       ],
       "workdir": "app"
     }
