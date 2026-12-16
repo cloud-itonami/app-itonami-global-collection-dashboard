@@ -15,7 +15,10 @@ export {
   DashboardSnapshot,
   DataladPointer,
   DataLocationEntry,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   StorageLocation,
+  ValidationDigest,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CollectionRecord } from './CollectionRecord.js';
+import type { DataLocationEntry } from './DataLocationEntry.js';
+import type { StorageLocation } from './StorageLocation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +18,39 @@ import type {
 
 export namespace DataladPointer {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'datasetVersion'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'lastSynced'
+    | 'ontologyVerificationState'
     | 'pointerPath'
-    | 'remoteUrl'
+    | 'remoteDataset'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly collectionRecord: $SingleLinkAccessor<CollectionRecord>;
+    readonly dataLocations: $SingleLinkAccessor<DataLocationEntry>;
+    readonly storageLocations: StorageLocation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DatasetVersion'
+     *   display name: 'CreatedAt'
      */
-    readonly datasetVersion: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +84,33 @@ export namespace DataladPointer {
     /**
      *   property status: active
      *
+     *   display name: 'LastSynced'
+     */
+    readonly lastSynced: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PointerPath'
      */
     readonly pointerPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RemoteUrl'
+     *   display name: 'RemoteDataset'
      */
-    readonly remoteUrl: $PropType['string'] | undefined;
+    readonly remoteDataset: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface DataladPointer extends $ObjectTypeDefinition {
     strictProps: DataladPointer.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DataladPointer';
-    description: 'A datalad pointer record that maps a collection to its remote data store, used as the only GitHub-committed reference.';
+    description: 'A pointer record stored in the repository that references remote data on yataverse.com awai fs.';
     displayName: 'Datalad Pointer';
     icon: {
       type: 'blueprint';
@@ -139,13 +162,14 @@ export interface DataladPointer extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      collectionRecord: $ObjectMetadata.Link<CollectionRecord, false>;
+      dataLocations: $ObjectMetadata.Link<DataLocationEntry, false>;
+      storageLocations: $ObjectMetadata.Link<StorageLocation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +178,15 @@ export interface DataladPointer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DatasetVersion'
+       *   display name: 'CreatedAt'
        */
-      datasetVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +220,33 @@ export interface DataladPointer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LastSynced'
+       */
+      lastSynced: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PointerPath'
        */
       pointerPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RemoteUrl'
+       *   display name: 'RemoteDataset'
        */
-      remoteUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      remoteDataset: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

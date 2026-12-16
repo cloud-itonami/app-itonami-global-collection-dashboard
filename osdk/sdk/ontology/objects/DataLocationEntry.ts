@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StorageLocation } from './StorageLocation.js';
+import type { CollectionRecord } from './CollectionRecord.js';
+import type { DataladPointer } from './DataladPointer.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +18,32 @@ import type {
 
 export namespace DataLocationEntry {
   export type PropertyKeys =
-    | 'addedAt'
+    | 'canonicalTargetId'
     | 'cid'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'locationDescription'
+    | 'locationUri'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly storageLocation: $SingleLinkAccessor<StorageLocation>;
+    readonly collectionRecords: $SingleLinkAccessor<CollectionRecord>;
+    readonly dataladPointers: DataladPointer.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AddedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly addedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,9 +83,27 @@ export namespace DataLocationEntry {
     /**
      *   property status: active
      *
-     *   display name: 'LocationDescription'
+     *   display name: 'LocationUri'
      */
-    readonly locationDescription: $PropType['string'] | undefined;
+    readonly locationUri: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +146,7 @@ export interface DataLocationEntry extends $ObjectTypeDefinition {
     strictProps: DataLocationEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DataLocationEntry';
-    description: 'An entry in docs/data-locations.md recording CID-to-location mappings for awai fs data.';
+    description: 'A registered storage location where collection data resides, typically on yataverse.com awai fs.';
     displayName: 'Data Location Entry';
     icon: {
       type: 'blueprint';
@@ -132,13 +155,14 @@ export interface DataLocationEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      storageLocation: $ObjectMetadata.Link<StorageLocation, false>;
+      collectionRecords: $ObjectMetadata.Link<CollectionRecord, false>;
+      dataladPointers: $ObjectMetadata.Link<DataladPointer, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +171,9 @@ export interface DataLocationEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AddedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      addedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +213,27 @@ export interface DataLocationEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LocationDescription'
+       *   display name: 'LocationUri'
        */
-      locationDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      locationUri: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

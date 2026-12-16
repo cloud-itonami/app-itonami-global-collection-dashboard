@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-global-collection-dashboard under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,67 +128,24 @@ export const objCollectionRecord = defineObject({
   apiName: "CollectionRecord",
   displayName: "Collection Record",
   pluralDisplayName: "Collection Records",
-  description: "A single itonami collection event or batch captured by the Ontology Collector (AWAI-3618), representing the current state of collected data.",
+  description: "A single collection entry tracked by the dashboard, representing a unit of data gathering activity.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     collectionName: str(),
-    collectionDate: ts(),
-    status: str(),
+    collectionStatus: str(),
     itemCount: int(),
+    lastUpdated: ts(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objStorageLocation = defineObject({
-  apiName: "StorageLocation",
-  displayName: "Storage Location",
-  pluralDisplayName: "Storage Locations",
-  description: "A physical or logical storage location on yataverse.com awai fs where collection data is persisted.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    cid: str(),
-    locationPath: str(),
-    sizeBytes: int(),
-    lastSyncedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDataladPointer = defineObject({
-  apiName: "DataladPointer",
-  displayName: "Datalad Pointer",
-  pluralDisplayName: "Datalad Pointers",
-  description: "A datalad pointer record that maps a collection to its remote data store, used as the only GitHub-committed reference.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    pointerPath: str(),
-    remoteUrl: str(),
-    datasetVersion: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -154,7 +155,7 @@ export const objDashboardSnapshot = defineObject({
   apiName: "DashboardSnapshot",
   displayName: "Dashboard Snapshot",
   pluralDisplayName: "Dashboard Snapshots",
-  description: "A static snapshot of the collection dashboard state rendered in the Tauri dapp frontend.",
+  description: "A point-in-time capture of the global collection state rendered by the Tauri frontend.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -162,12 +163,15 @@ export const objDashboardSnapshot = defineObject({
     entityId: str(),
     snapshotTimestamp: ts(),
     totalCollections: int(),
-    totalItems: int(),
+    verifiedRatio: dbl(),
     isStale: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,51 +181,131 @@ export const objDataLocationEntry = defineObject({
   apiName: "DataLocationEntry",
   displayName: "Data Location Entry",
   pluralDisplayName: "Data Location Entrys",
-  description: "An entry in docs/data-locations.md recording CID-to-location mappings for awai fs data.",
+  description: "A registered storage location where collection data resides, typically on yataverse.com awai fs.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    locationUri: str(),
     cid: str(),
-    locationDescription: str(),
-    addedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCollectionHasStorageLocation = defineLink({
-  apiName: "collectionHasStorageLocation",
+export const objDataladPointer = defineObject({
+  apiName: "DataladPointer",
+  displayName: "Datalad Pointer",
+  pluralDisplayName: "Datalad Pointers",
+  description: "A pointer record stored in the repository that references remote data on yataverse.com awai fs.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    pointerPath: str(),
+    remoteDataset: str(),
+    isActive: bool(),
+    lastSynced: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStorageLocation = defineObject({
+  apiName: "StorageLocation",
+  displayName: "Storage Location",
+  pluralDisplayName: "Storage Locations",
+  description: "An abstract representation of a physical or logical storage backend used by the collection pipeline.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    backendType: str(),
+    capacityBytes: int(),
+    usedBytes: int(),
+    isOnline: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objValidationDigest = defineObject({
+  apiName: "ValidationDigest",
+  displayName: "Validation Digest",
+  pluralDisplayName: "Validation Digests",
+  description: "A SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE for collection integrity.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    digestHash: str(),
+    computedAt: ts(),
+    isValid: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCollectionHasDataLocation = defineLink({
+  apiName: "collectionHasDataLocation",
   one: {
     object: objCollectionRecord,
     metadata: {
-      apiName: "storageLocations",
-      displayName: "storageLocations",
-      pluralDisplayName: "storageLocations",
+      apiName: "dataLocations",
+      displayName: "dataLocations",
+      pluralDisplayName: "dataLocations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objStorageLocation,
+    object: objDataLocationEntry,
     metadata: {
-      apiName: "collectionRecord",
-      displayName: "collectionRecord",
-      pluralDisplayName: "collectionRecord",
+      apiName: "collectionRecords",
+      displayName: "collectionRecords",
+      pluralDisplayName: "collectionRecords",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCollectionHasDataladPointer = defineLink({
-  apiName: "collectionHasDataladPointer",
+export const linkDataLocationPointsToDatalad = defineLink({
+  apiName: "dataLocationPointsToDatalad",
   one: {
-    object: objCollectionRecord,
+    object: objDataLocationEntry,
     metadata: {
       apiName: "dataladPointers",
       displayName: "dataladPointers",
@@ -232,40 +316,63 @@ export const linkCollectionHasDataladPointer = defineLink({
   toMany: {
     object: objDataladPointer,
     metadata: {
-      apiName: "collectionRecord",
-      displayName: "collectionRecord",
-      pluralDisplayName: "collectionRecord",
+      apiName: "dataLocations",
+      displayName: "dataLocations",
+      pluralDisplayName: "dataLocations",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStorageLocationHasDataEntry = defineLink({
-  apiName: "storageLocationHasDataEntry",
+export const linkDataladPointerResolvesStorage = defineLink({
+  apiName: "dataladPointerResolvesStorage",
   one: {
-    object: objStorageLocation,
+    object: objDataladPointer,
     metadata: {
-      apiName: "dataEntries",
-      displayName: "dataEntries",
-      pluralDisplayName: "dataEntries",
+      apiName: "storageLocations",
+      displayName: "storageLocations",
+      pluralDisplayName: "storageLocations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDataLocationEntry,
+    object: objStorageLocation,
     metadata: {
-      apiName: "storageLocation",
-      displayName: "storageLocation",
-      pluralDisplayName: "storageLocation",
+      apiName: "dataladPointers",
+      displayName: "dataladPointers",
+      pluralDisplayName: "dataladPointers",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDashboardSnapshotCoversCollection = defineLink({
-  apiName: "dashboardSnapshotCoversCollection",
+export const linkCollectionValidatedByDigest = defineLink({
+  apiName: "collectionValidatedByDigest",
+  one: {
+    object: objCollectionRecord,
+    metadata: {
+      apiName: "validationDigests",
+      displayName: "validationDigests",
+      pluralDisplayName: "validationDigests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objValidationDigest,
+    metadata: {
+      apiName: "collectionRecords",
+      displayName: "collectionRecords",
+      pluralDisplayName: "collectionRecords",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSnapshotCoversCollection = defineLink({
+  apiName: "snapshotCoversCollection",
   one: {
     object: objDashboardSnapshot,
     metadata: {
@@ -278,26 +385,72 @@ export const linkDashboardSnapshotCoversCollection = defineLink({
   toMany: {
     object: objCollectionRecord,
     metadata: {
-      apiName: "dashboardSnapshot",
-      displayName: "dashboardSnapshot",
-      pluralDisplayName: "dashboardSnapshot",
+      apiName: "dashboardSnapshots",
+      displayName: "dashboardSnapshots",
+      pluralDisplayName: "dashboardSnapshots",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionMarkCollectionVerified = defineCreateObjectAction({
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiCollectionDashboardToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiCollectionDashboardGovernedRecords",
+      displayName: "itonamiCollectionDashboardGovernedRecords",
+      pluralDisplayName: "itonamiCollectionDashboardGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCollectionRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiCollectionDashboardToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiCollectionDashboardDomainItems",
+      displayName: "itonamiCollectionDashboardDomainItems",
+      pluralDisplayName: "itonamiCollectionDashboardDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCollectionRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionArchiveCollection = defineCreateObjectAction({
   objectType: objCollectionRecord,
-  apiName: "mark-collection-verified",
-  displayName: "Mark Collection Verified",
-  description: "Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete.",
+  apiName: "archive-collection",
+  displayName: "Archive Collection",
+  description: "Transitions a collection record to archived status, halting further data ingestion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     collectionName: reqStr(),
-    collectionDate: reqTs(),
-    status: reqStr(),
+    collectionStatus: reqStr(),
+    itemCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -306,17 +459,17 @@ export const actionMarkCollectionVerified = defineCreateObjectAction({
   },
 });
 
-export const actionArchiveCollection = defineCreateObjectAction({
+export const actionMarkCollectionVerified = defineCreateObjectAction({
   objectType: objCollectionRecord,
-  apiName: "archive-collection",
-  displayName: "Archive Collection",
-  description: "Transitions a collection record's status to 'archived' when it is no longer actively maintained.",
+  apiName: "mark-collection-verified",
+  displayName: "Mark Collection Verified",
+  description: "Sets the isVerified flag to true after all validation checks pass.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     collectionName: reqStr(),
-    collectionDate: reqTs(),
-    status: reqStr(),
+    collectionStatus: reqStr(),
+    itemCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -329,13 +482,13 @@ export const actionRefreshDashboardSnapshot = defineCreateObjectAction({
   objectType: objDashboardSnapshot,
   apiName: "refresh-dashboard-snapshot",
   displayName: "Refresh Dashboard Snapshot",
-  description: "Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp.",
+  description: "Generates a new snapshot capturing the current global collection state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     snapshotTimestamp: reqTs(),
     totalCollections: reqInt(),
-    totalItems: reqInt(),
+    verifiedRatio: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -348,13 +501,13 @@ export const actionRegisterDataLocation = defineCreateObjectAction({
   objectType: objDataLocationEntry,
   apiName: "register-data-location",
   displayName: "Register Data Location",
-  description: "Adds a new CID-to-location mapping entry to the data locations documentation.",
+  description: "Adds a new storage location entry with its CID and egress policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    locationUri: reqStr(),
     cid: reqStr(),
-    locationDescription: reqStr(),
-    addedAt: reqTs(),
+    registeredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -367,13 +520,13 @@ export const actionDeactivateDataladPointer = defineCreateObjectAction({
   objectType: objDataladPointer,
   apiName: "deactivate-datalad-pointer",
   displayName: "Deactivate Datalad Pointer",
-  description: "Sets isActive to false on a datalad pointer, marking it as no longer the active reference for its collection.",
+  description: "Marks a datalad pointer as inactive, preventing further remote sync.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     pointerPath: reqStr(),
-    remoteUrl: reqStr(),
-    datasetVersion: reqStr(),
+    remoteDataset: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace markCollectionVerified {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    collectionDate: {
-      displayName: 'CollectionDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     collectionName: {
       displayName: 'CollectionName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    collectionStatus: {
+      displayName: 'CollectionStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -62,13 +68,25 @@ export namespace markCollectionVerified {
     itemCount: {
       displayName: 'ItemCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
-    status: {
-      displayName: 'Status';
+    lastUpdated: {
+      displayName: 'LastUpdated';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,14 @@ export namespace markCollectionVerified {
   };
 
   /**
-   * Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete.
+   * Sets the isVerified flag to true after all validation checks pass.
    */
   export interface Params {
-    readonly collectionDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly collectionName: ActionParam.PrimitiveType<'string'>;
+
+    readonly collectionStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +125,13 @@ export namespace markCollectionVerified {
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly itemCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly itemCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace markCollectionVerified {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete.
+     * Sets the isVerified flag to true after all validation checks pass.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: markCollectionVerified.Params,
@@ -132,29 +156,32 @@ export namespace markCollectionVerified {
 }
 
 /**
- * Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete.
+ * Sets the isVerified flag to true after all validation checks pass.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} collectionDate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} collectionName
+ * @param {ActionParam.PrimitiveType<"string">} collectionStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"integer">} [itemCount]
- * @param {ActionParam.PrimitiveType<"string">} status
+ * @param {ActionParam.PrimitiveType<"integer">} itemCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface markCollectionVerified extends ActionDefinition<markCollectionVerified.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'markCollectionVerified';
-    description: 'Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete.';
+    description: 'Sets the isVerified flag to true after all validation checks pass.';
     displayName: 'Mark Collection Verified';
     modifiedEntities: {
       CollectionRecord: {
