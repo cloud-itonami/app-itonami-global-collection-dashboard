@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace refreshDashboardSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,6 +53,18 @@ export namespace refreshDashboardSnapshot {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     snapshotTimestamp: {
       displayName: 'SnapshotTimestamp';
       multiplicity: false;
@@ -55,12 +73,6 @@ export namespace refreshDashboardSnapshot {
     };
     totalCollections: {
       displayName: 'TotalCollections';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    totalItems: {
-      displayName: 'TotalItems';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -77,12 +89,20 @@ export namespace refreshDashboardSnapshot {
       nullable: false;
       type: 'string';
     };
+    verifiedRatio: {
+      displayName: 'VerifiedRatio';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
   };
 
   /**
-   * Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp.
+   * Generates a new snapshot capturing the current global collection state.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,21 +115,25 @@ export namespace refreshDashboardSnapshot {
 
     readonly isStale?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly snapshotTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly totalCollections: ActionParam.PrimitiveType<'integer'>;
 
-    readonly totalItems: ActionParam.PrimitiveType<'integer'>;
-
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verifiedRatio: ActionParam.PrimitiveType<'double'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp.
+     * Generates a new snapshot capturing the current global collection state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: refreshDashboardSnapshot.Params,
@@ -124,28 +148,31 @@ export namespace refreshDashboardSnapshot {
 }
 
 /**
- * Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp.
+ * Generates a new snapshot capturing the current global collection state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isStale]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} snapshotTimestamp
  * @param {ActionParam.PrimitiveType<"integer">} totalCollections
- * @param {ActionParam.PrimitiveType<"integer">} totalItems
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"double">} verifiedRatio
  */
 export interface refreshDashboardSnapshot extends ActionDefinition<refreshDashboardSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'refreshDashboardSnapshot';
-    description: 'Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp.';
+    description: 'Generates a new snapshot capturing the current global collection state.';
     displayName: 'Refresh Dashboard Snapshot';
     modifiedEntities: {
       DashboardSnapshot: {

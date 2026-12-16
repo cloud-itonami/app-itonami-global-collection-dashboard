@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDataLocation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    addedAt: {
-      displayName: 'AddedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     cid: {
       displayName: 'Cid';
@@ -53,10 +53,28 @@ export namespace registerDataLocation {
       nullable: false;
       type: 'string';
     };
-    locationDescription: {
-      displayName: 'LocationDescription';
+    locationUri: {
+      displayName: 'LocationUri';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -74,10 +92,10 @@ export namespace registerDataLocation {
   };
 
   /**
-   * Adds a new CID-to-location mapping entry to the data locations documentation.
+   * Adds a new storage location entry with its CID and egress policy.
    */
   export interface Params {
-    readonly addedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly cid: ActionParam.PrimitiveType<'string'>;
 
@@ -91,7 +109,13 @@ export namespace registerDataLocation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly locationDescription: ActionParam.PrimitiveType<'string'>;
+    readonly locationUri: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +125,7 @@ export namespace registerDataLocation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Adds a new CID-to-location mapping entry to the data locations documentation.
+     * Adds a new storage location entry with its CID and egress policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDataLocation.Params,
@@ -116,27 +140,30 @@ export namespace registerDataLocation {
 }
 
 /**
- * Adds a new CID-to-location mapping entry to the data locations documentation.
+ * Adds a new storage location entry with its CID and egress policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} addedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} cid
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} locationDescription
+ * @param {ActionParam.PrimitiveType<"string">} locationUri
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerDataLocation extends ActionDefinition<registerDataLocation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDataLocation';
-    description: 'Adds a new CID-to-location mapping entry to the data locations documentation.';
+    description: 'Adds a new storage location entry with its CID and egress policy.';
     displayName: 'Register Data Location';
     modifiedEntities: {
       DataLocationEntry: {

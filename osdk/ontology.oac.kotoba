@@ -6,98 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-global-collection-dashboard")
   (:iri-base "https://itonami.cloud/ns/itonami-collection-dashboard#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-collection-dashboard/CollectionRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-collection-dashboard/entityId)
-    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/collectionName :itonami-collection-dashboard/collectionDate :itonami-collection-dashboard/status :itonami-collection-dashboard/itemCount :itonami-collection-dashboard/isVerified])
-    (:invariant "A CollectionRecord with isVerified=true must not transition to status 'pending'.")
-    (:meaning "Governs the state transitions of a CollectionRecord from active through archived."))
-
-  (class :itonami-collection-dashboard/StorageLocation
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
-    (:primary-key :itonami-collection-dashboard/entityId)
-    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/cid :itonami-collection-dashboard/locationPath :itonami-collection-dashboard/sizeBytes :itonami-collection-dashboard/lastSyncedAt])
-    (:invariant "Every CollectionRecord must have at least one DataladPointer with isActive=true.")
-    (:meaning "Ensures that every CollectionRecord has at least one active DataladPointer."))
-
-  (class :itonami-collection-dashboard/DataladPointer
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
-    (:primary-key :itonami-collection-dashboard/entityId)
-    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/pointerPath :itonami-collection-dashboard/remoteUrl :itonami-collection-dashboard/datasetVersion :itonami-collection-dashboard/isActive])
-    (:invariant "A StorageLocation's locationPath must reference yataverse.com awai fs, never a GitHub blob URL.")
-    (:meaning "Enforces the data storage policy that binary data resides on yataverse.com awai fs, not in the repository."))
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/collectionName :itonami-collection-dashboard/collectionStatus :itonami-collection-dashboard/itemCount :itonami-collection-dashboard/lastUpdated :itonami-collection-dashboard/isVerified])
+    (:invariant "A CollectionRecord in archived state must not have any active DataladPointers linked to it.")
+    (:meaning "Governs the state machine of a CollectionRecord through draft, active, archived, and verified states."))
 
   (class :itonami-collection-dashboard/DashboardSnapshot
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-collection-dashboard/entityId)
-    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/snapshotTimestamp :itonami-collection-dashboard/totalCollections :itonami-collection-dashboard/totalItems :itonami-collection-dashboard/isStale])
-    (:invariant "A DashboardSnapshot with isStale=false must have a snapshotTimestamp within the last 24 hours.")
-    (:meaning "Tracks whether a DashboardSnapshot reflects current collection state."))
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/snapshotTimestamp :itonami-collection-dashboard/totalCollections :itonami-collection-dashboard/verifiedRatio :itonami-collection-dashboard/isStale])
+    (:invariant "A DataLocationEntry with egressPermitted=false must not be linked to any active DataladPointer.")
+    (:meaning "Enforces the Green-Cross ADR-2608130100 egress posture on DataLocationEntry and StorageLocation records."))
 
   (class :itonami-collection-dashboard/DataLocationEntry
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-collection-dashboard/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-collection-dashboard/entityId)
-    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/cid :itonami-collection-dashboard/locationDescription :itonami-collection-dashboard/addedAt])
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/locationUri :itonami-collection-dashboard/cid :itonami-collection-dashboard/registeredAt])
+    (:invariant "A DashboardSnapshot marked isStale=true must not be displayed as the current view in the Tauri frontend.")
+    (:meaning "Determines whether a DashboardSnapshot is stale based on elapsed time since snapshotTimestamp."))
+
+  (class :itonami-collection-dashboard/DataladPointer
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/pointerPath :itonami-collection-dashboard/remoteDataset :itonami-collection-dashboard/isActive :itonami-collection-dashboard/lastSynced])
+    (:invariant "A CollectionRecord with isVerified=true must have at least one ValidationDigest with isValid=true linked to it.")
+    (:meaning "Binds a ValidationDigest to a CollectionRecord to ensure content integrity between VALIDATE_ONLY and VALIDATE_AND_EXECUTE modes."))
+
+  (class :itonami-collection-dashboard/StorageLocation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/backendType :itonami-collection-dashboard/capacityBytes :itonami-collection-dashboard/usedBytes :itonami-collection-dashboard/isOnline])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An entry in docs/data-locations.md recording CID-to-location mappings for awai fs data."))
+    (:meaning "An abstract representation of a physical or logical storage backend used by the collection pipeline."))
 
-  (relation :itonami-collection-dashboard/collectionHasStorageLocation
+  (class :itonami-collection-dashboard/ValidationDigest
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-collection-dashboard/entityId)
+    (:required [:itonami-collection-dashboard/entityId :itonami-collection-dashboard/digestHash :itonami-collection-dashboard/computedAt :itonami-collection-dashboard/isValid])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE for collection integrity."))
+
+  (relation :itonami-collection-dashboard/collectionHasDataLocation
     (:from :itonami-collection-dashboard/CollectionRecord)
-    (:to :itonami-collection-dashboard/StorageLocation)
-    (:foreign-key :itonami-collection-dashboard/entityId))
-
-  (relation :itonami-collection-dashboard/collectionHasDataladPointer
-    (:from :itonami-collection-dashboard/CollectionRecord)
-    (:to :itonami-collection-dashboard/DataladPointer)
-    (:foreign-key :itonami-collection-dashboard/entityId))
-
-  (relation :itonami-collection-dashboard/storageLocationHasDataEntry
-    (:from :itonami-collection-dashboard/StorageLocation)
     (:to :itonami-collection-dashboard/DataLocationEntry)
     (:foreign-key :itonami-collection-dashboard/entityId))
 
-  (relation :itonami-collection-dashboard/dashboardSnapshotCoversCollection
+  (relation :itonami-collection-dashboard/dataLocationPointsToDatalad
+    (:from :itonami-collection-dashboard/DataLocationEntry)
+    (:to :itonami-collection-dashboard/DataladPointer)
+    (:foreign-key :itonami-collection-dashboard/entityId))
+
+  (relation :itonami-collection-dashboard/dataladPointerResolvesStorage
+    (:from :itonami-collection-dashboard/DataladPointer)
+    (:to :itonami-collection-dashboard/StorageLocation)
+    (:foreign-key :itonami-collection-dashboard/entityId))
+
+  (relation :itonami-collection-dashboard/collectionValidatedByDigest
+    (:from :itonami-collection-dashboard/CollectionRecord)
+    (:to :itonami-collection-dashboard/ValidationDigest)
+    (:foreign-key :itonami-collection-dashboard/entityId))
+
+  (relation :itonami-collection-dashboard/snapshotCoversCollection
     (:from :itonami-collection-dashboard/DashboardSnapshot)
     (:to :itonami-collection-dashboard/CollectionRecord)
     (:foreign-key :itonami-collection-dashboard/entityId))
 
-  (action :itonami-collection-dashboard/mark-collection-verified
-    (:target :itonami-collection-dashboard/CollectionRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete."))
+  (cross-relation :itonami-collection-dashboard/itonamiCollectionDashboardToRepositoryAnchor
+    (:from :itonami-collection-dashboard/CollectionRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-collection-dashboard/repositoryAnchorId))
+
+  (cross-relation :itonami-collection-dashboard/itonamiCollectionDashboardToCanonicalParent
+    (:from :itonami-collection-dashboard/CollectionRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-collection-dashboard/canonicalTargetId))
 
   (action :itonami-collection-dashboard/archive-collection
     (:target :itonami-collection-dashboard/CollectionRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a collection record's status to 'archived' when it is no longer actively maintained."))
+    (:meaning "Transitions a collection record to archived status, halting further data ingestion."))
+
+  (action :itonami-collection-dashboard/mark-collection-verified
+    (:target :itonami-collection-dashboard/CollectionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the isVerified flag to true after all validation checks pass."))
 
   (action :itonami-collection-dashboard/refresh-dashboard-snapshot
     (:target :itonami-collection-dashboard/DashboardSnapshot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp."))
+    (:meaning "Generates a new snapshot capturing the current global collection state."))
 
   (action :itonami-collection-dashboard/register-data-location
     (:target :itonami-collection-dashboard/DataLocationEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Adds a new CID-to-location mapping entry to the data locations documentation."))
+    (:meaning "Adds a new storage location entry with its CID and egress policy."))
 
   (action :itonami-collection-dashboard/deactivate-datalad-pointer
     (:target :itonami-collection-dashboard/DataladPointer)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets isActive to false on a datalad pointer, marking it as no longer the active reference for its collection."))
+    (:meaning "Marks a datalad pointer as inactive, preventing further remote sync."))
 
 )

@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StorageLocation } from './StorageLocation.js';
-import type { DataladPointer } from './DataladPointer.js';
+import type { DataLocationEntry } from './DataLocationEntry.js';
+import type { ValidationDigest } from './ValidationDigest.js';
 import type { DashboardSnapshot } from './DashboardSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,8 +21,9 @@ import type {
 
 export namespace CollectionRecord {
   export type PropertyKeys =
-    | 'collectionDate'
+    | 'canonicalTargetId'
     | 'collectionName'
+    | 'collectionStatus'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -28,29 +31,39 @@ export namespace CollectionRecord {
     | 'governanceStatus'
     | 'isVerified'
     | 'itemCount'
-    | 'status'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly dashboardSnapshot: $SingleLinkAccessor<DashboardSnapshot>;
-    readonly dataladPointers: DataladPointer.ObjectSet;
-    readonly storageLocations: StorageLocation.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly dashboardSnapshots: $SingleLinkAccessor<DashboardSnapshot>;
+    readonly dataLocations: DataLocationEntry.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly validationDigests: ValidationDigest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CollectionDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly collectionDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CollectionName'
      */
     readonly collectionName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CollectionStatus'
+     */
+    readonly collectionStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +109,21 @@ export namespace CollectionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'LastUpdated'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +166,7 @@ export interface CollectionRecord extends $ObjectTypeDefinition {
     strictProps: CollectionRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CollectionRecord';
-    description: 'A single itonami collection event or batch captured by the Ontology Collector (AWAI-3618), representing the current state of collected data.';
+    description: 'A single collection entry tracked by the dashboard, representing a unit of data gathering activity.';
     displayName: 'Collection Record';
     icon: {
       type: 'blueprint';
@@ -150,15 +175,17 @@ export interface CollectionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dashboardSnapshot: $ObjectMetadata.Link<DashboardSnapshot, false>;
-      dataladPointers: $ObjectMetadata.Link<DataladPointer, true>;
-      storageLocations: $ObjectMetadata.Link<StorageLocation, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      dashboardSnapshots: $ObjectMetadata.Link<DashboardSnapshot, false>;
+      dataLocations: $ObjectMetadata.Link<DataLocationEntry, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      validationDigests: $ObjectMetadata.Link<ValidationDigest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +194,21 @@ export interface CollectionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CollectionDate'
+       *   display name: 'CanonicalTargetId'
        */
-      collectionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CollectionName'
        */
       collectionName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CollectionStatus'
+       */
+      collectionStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +254,21 @@ export interface CollectionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'LastUpdated'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CollectionRecord } from './CollectionRecord.js';
-import type { DataLocationEntry } from './DataLocationEntry.js';
+import type { DataladPointer } from './DataladPointer.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,44 @@ import type {
 
 export namespace StorageLocation {
   export type PropertyKeys =
-    | 'cid'
+    | 'backendType'
+    | 'canonicalTargetId'
+    | 'capacityBytes'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastSyncedAt'
-    | 'locationPath'
-    | 'sizeBytes'
+    | 'isOnline'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
+    | 'usedBytes'
     | 'validationDigest';
 
   export interface Links {
-    readonly collectionRecord: $SingleLinkAccessor<CollectionRecord>;
-    readonly dataEntries: DataLocationEntry.ObjectSet;
+    readonly dataladPointers: $SingleLinkAccessor<DataladPointer>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Cid'
+     *   display name: 'BackendType'
      */
-    readonly cid: $PropType['string'] | undefined;
+    readonly backendType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityBytes'
+     */
+    readonly capacityBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -75,27 +88,33 @@ export namespace StorageLocation {
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'IsOnline'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly isOnline: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LocationPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly locationPath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SizeBytes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sizeBytes: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UsedBytes'
+     */
+    readonly usedBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface StorageLocation extends $ObjectTypeDefinition {
     strictProps: StorageLocation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StorageLocation';
-    description: 'A physical or logical storage location on yataverse.com awai fs where collection data is persisted.';
+    description: 'An abstract representation of a physical or logical storage backend used by the collection pipeline.';
     displayName: 'Storage Location';
     icon: {
       type: 'blueprint';
@@ -141,14 +160,13 @@ export interface StorageLocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      collectionRecord: $ObjectMetadata.Link<CollectionRecord, false>;
-      dataEntries: $ObjectMetadata.Link<DataLocationEntry, true>;
+      dataladPointers: $ObjectMetadata.Link<DataladPointer, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +175,21 @@ export interface StorageLocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Cid'
+       *   display name: 'BackendType'
        */
-      cid: $PropertyDef<'string', 'nullable', 'single'>;
+      backendType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityBytes'
+       */
+      capacityBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,27 +223,33 @@ export interface StorageLocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'IsOnline'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LocationPath'
+       *   display name: 'OntologyVerificationState'
        */
-      locationPath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SizeBytes'
+       *   display name: 'RepositoryAnchorId'
        */
-      sizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UsedBytes'
+       */
+      usedBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

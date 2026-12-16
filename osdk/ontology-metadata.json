@@ -2,7 +2,7 @@
   "actionTypes": {
     "archive-collection": {
       "apiName": "archive-collection",
-      "description": "Transitions a collection record's status to 'archived' when it is no longer actively maintained.",
+      "description": "Transitions a collection record to archived status, halting further data ingestion.",
       "displayName": "Archive Collection",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "collectionDate": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CollectionDate",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "collectionName": {
@@ -26,6 +26,15 @@
           },
           "description": "",
           "displayName": "CollectionName",
+          "required": true,
+          "typeClasses": []
+        },
+        "collectionStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CollectionStatus",
           "required": true,
           "typeClasses": []
         },
@@ -133,16 +142,34 @@
           },
           "description": "",
           "displayName": "ItemCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastUpdated": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastUpdated",
           "required": false,
           "typeClasses": []
         },
-        "status": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "deactivate-datalad-pointer": {
       "apiName": "deactivate-datalad-pointer",
-      "description": "Sets isActive to false on a datalad pointer, marking it as no longer the active reference for its collection.",
+      "description": "Marks a datalad pointer as inactive, preventing further remote sync.",
       "displayName": "Deactivate Datalad Pointer",
       "operations": [
         {
@@ -178,21 +205,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "datasetVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DatasetVersion",
           "required": true,
           "typeClasses": []
         },
@@ -282,6 +309,24 @@
           },
           "description": "",
           "displayName": "IsActive",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastSynced": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastSynced",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -294,13 +339,22 @@
           "required": true,
           "typeClasses": []
         },
-        "remoteUrl": {
+        "remoteDataset": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RemoteUrl",
+          "displayName": "RemoteDataset",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +381,7 @@
     },
     "mark-collection-verified": {
       "apiName": "mark-collection-verified",
-      "description": "Sets the isVerified flag to true on a collection record, indicating the collection has been reviewed and confirmed complete.",
+      "description": "Sets the isVerified flag to true after all validation checks pass.",
       "displayName": "Mark Collection Verified",
       "operations": [
         {
@@ -336,13 +390,13 @@
         }
       ],
       "parameters": {
-        "collectionDate": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CollectionDate",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "collectionName": {
@@ -351,6 +405,15 @@
           },
           "description": "",
           "displayName": "CollectionName",
+          "required": true,
+          "typeClasses": []
+        },
+        "collectionStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CollectionStatus",
           "required": true,
           "typeClasses": []
         },
@@ -458,16 +521,34 @@
           },
           "description": "",
           "displayName": "ItemCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastUpdated": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastUpdated",
           "required": false,
           "typeClasses": []
         },
-        "status": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -494,7 +575,7 @@
     },
     "refresh-dashboard-snapshot": {
       "apiName": "refresh-dashboard-snapshot",
-      "description": "Recalculates totalCollections and totalItems on the snapshot and updates the snapshotTimestamp.",
+      "description": "Generates a new snapshot capturing the current global collection state.",
       "displayName": "Refresh Dashboard Snapshot",
       "operations": [
         {
@@ -503,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,6 +691,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "snapshotTimestamp": {
           "dataType": {
             "type": "timestamp"
@@ -616,15 +724,6 @@
           },
           "description": "",
           "displayName": "TotalCollections",
-          "required": true,
-          "typeClasses": []
-        },
-        "totalItems": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TotalItems",
           "required": true,
           "typeClasses": []
         },
@@ -645,6 +744,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verifiedRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "VerifiedRatio",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.refresh-dashboard-snapshot",
@@ -652,7 +760,7 @@
     },
     "register-data-location": {
       "apiName": "register-data-location",
-      "description": "Adds a new CID-to-location mapping entry to the data locations documentation.",
+      "description": "Adds a new storage location entry with its CID and egress policy.",
       "displayName": "Register Data Location",
       "operations": [
         {
@@ -661,13 +769,13 @@
         }
       ],
       "parameters": {
-        "addedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AddedAt",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "cid": {
@@ -768,13 +876,40 @@
             }
           }
         },
-        "locationDescription": {
+        "locationUri": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LocationDescription",
+          "displayName": "LocationUri",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -802,117 +937,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-global-collection-dashboard under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CollectionRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -921,28 +1048,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "storageLocations",
+          "apiName": "dataLocations",
           "cardinality": "MANY",
-          "displayName": "storageLocations",
-          "linkTypeRid": "ri.CollectionRecord.collection-has-storage-location.StorageLocation",
-          "objectTypeApiName": "StorageLocation",
+          "displayName": "dataLocations",
+          "linkTypeRid": "ri.CollectionRecord.collection-has-data-location.DataLocationEntry",
+          "objectTypeApiName": "DataLocationEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "dataladPointers",
+          "apiName": "validationDigests",
           "cardinality": "MANY",
-          "displayName": "dataladPointers",
-          "linkTypeRid": "ri.CollectionRecord.collection-has-datalad-pointer.DataladPointer",
-          "objectTypeApiName": "DataladPointer",
+          "displayName": "validationDigests",
+          "linkTypeRid": "ri.CollectionRecord.collection-validated-by-digest.ValidationDigest",
+          "objectTypeApiName": "ValidationDigest",
           "status": "ACTIVE"
         },
         {
-          "apiName": "dashboardSnapshot",
+          "apiName": "dashboardSnapshots",
           "cardinality": "ONE",
-          "displayName": "dashboardSnapshot",
+          "displayName": "dashboardSnapshots",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DashboardSnapshot.dashboard-snapshot-covers-collection.CollectionRecord",
+          "linkTypeRid": "ri.DashboardSnapshot.snapshot-covers-collection.CollectionRecord",
           "objectTypeApiName": "DashboardSnapshot",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-collection-dashboard-to-repository-anchor.CollectionRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-collection-dashboard-to-canonical-parent.CollectionRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -950,7 +1095,7 @@
         "aliases": [],
         "apiName": "CollectionRecord",
         "datasources": [],
-        "description": "A single itonami collection event or batch captured by the Ontology Collector (AWAI-3618), representing the current state of collected data.",
+        "description": "A single collection entry tracked by the dashboard, representing a unit of data gathering activity.",
         "displayName": "Collection Record",
         "icon": {
           "color": "#2D72D2",
@@ -960,12 +1105,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "collectionDate": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CollectionDate",
-            "rid": "ri.CollectionRecord.collectionDate",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CollectionRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -978,6 +1123,18 @@
             },
             "displayName": "CollectionName",
             "rid": "ri.CollectionRecord.collectionName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "collectionStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CollectionStatus",
+            "rid": "ri.CollectionRecord.collectionStatus",
             "status": {
               "type": "active"
             },
@@ -1068,12 +1225,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "lastUpdated": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastUpdated",
+            "rid": "ri.CollectionRecord.lastUpdated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.CollectionRecord.status",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CollectionRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CollectionRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1114,7 +1295,7 @@
     "DashboardSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1126,7 +1307,7 @@
           "apiName": "coveredCollections",
           "cardinality": "MANY",
           "displayName": "coveredCollections",
-          "linkTypeRid": "ri.DashboardSnapshot.dashboard-snapshot-covers-collection.CollectionRecord",
+          "linkTypeRid": "ri.DashboardSnapshot.snapshot-covers-collection.CollectionRecord",
           "objectTypeApiName": "CollectionRecord",
           "status": "ACTIVE"
         }
@@ -1135,7 +1316,7 @@
         "aliases": [],
         "apiName": "DashboardSnapshot",
         "datasources": [],
-        "description": "A static snapshot of the collection dashboard state rendered in the Tauri dapp frontend.",
+        "description": "A point-in-time capture of the global collection state rendered by the Tauri frontend.",
         "displayName": "Dashboard Snapshot",
         "icon": {
           "color": "#2D72D2",
@@ -1145,6 +1326,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DashboardSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1217,6 +1410,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DashboardSnapshot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DashboardSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "snapshotTimestamp": {
             "dataType": {
               "type": "timestamp"
@@ -1235,18 +1452,6 @@
             },
             "displayName": "TotalCollections",
             "rid": "ri.DashboardSnapshot.totalCollections",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "totalItems": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "TotalItems",
-            "rid": "ri.DashboardSnapshot.totalItems",
             "status": {
               "type": "active"
             },
@@ -1276,6 +1481,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verifiedRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "VerifiedRatio",
+            "rid": "ri.DashboardSnapshot.verifiedRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.DashboardSnapshot",
@@ -1287,7 +1504,7 @@
     "DataLocationEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1296,12 +1513,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "storageLocation",
+          "apiName": "collectionRecords",
           "cardinality": "ONE",
-          "displayName": "storageLocation",
+          "displayName": "collectionRecords",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.StorageLocation.storage-location-has-data-entry.DataLocationEntry",
-          "objectTypeApiName": "StorageLocation",
+          "linkTypeRid": "ri.CollectionRecord.collection-has-data-location.DataLocationEntry",
+          "objectTypeApiName": "CollectionRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "dataladPointers",
+          "cardinality": "MANY",
+          "displayName": "dataladPointers",
+          "linkTypeRid": "ri.DataLocationEntry.data-location-points-to-datalad.DataladPointer",
+          "objectTypeApiName": "DataladPointer",
           "status": "ACTIVE"
         }
       ],
@@ -1309,7 +1534,7 @@
         "aliases": [],
         "apiName": "DataLocationEntry",
         "datasources": [],
-        "description": "An entry in docs/data-locations.md recording CID-to-location mappings for awai fs data.",
+        "description": "A registered storage location where collection data resides, typically on yataverse.com awai fs.",
         "displayName": "Data Location Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1319,12 +1544,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "addedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AddedAt",
-            "rid": "ri.DataLocationEntry.addedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DataLocationEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1403,12 +1628,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "locationDescription": {
+          "locationUri": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LocationDescription",
-            "rid": "ri.DataLocationEntry.locationDescription",
+            "displayName": "LocationUri",
+            "rid": "ri.DataLocationEntry.locationUri",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DataLocationEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.DataLocationEntry.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DataLocationEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1449,7 +1710,7 @@
     "DataladPointer": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1458,12 +1719,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "collectionRecord",
+          "apiName": "dataLocations",
           "cardinality": "ONE",
-          "displayName": "collectionRecord",
+          "displayName": "dataLocations",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CollectionRecord.collection-has-datalad-pointer.DataladPointer",
-          "objectTypeApiName": "CollectionRecord",
+          "linkTypeRid": "ri.DataLocationEntry.data-location-points-to-datalad.DataladPointer",
+          "objectTypeApiName": "DataLocationEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "storageLocations",
+          "cardinality": "MANY",
+          "displayName": "storageLocations",
+          "linkTypeRid": "ri.DataladPointer.datalad-pointer-resolves-storage.StorageLocation",
+          "objectTypeApiName": "StorageLocation",
           "status": "ACTIVE"
         }
       ],
@@ -1471,7 +1740,7 @@
         "aliases": [],
         "apiName": "DataladPointer",
         "datasources": [],
-        "description": "A datalad pointer record that maps a collection to its remote data store, used as the only GitHub-committed reference.",
+        "description": "A pointer record stored in the repository that references remote data on yataverse.com awai fs.",
         "displayName": "Datalad Pointer",
         "icon": {
           "color": "#2D72D2",
@@ -1481,24 +1750,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DataladPointer.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DataladPointer.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "datasetVersion": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DatasetVersion",
-            "rid": "ri.DataladPointer.datasetVersion",
+            "displayName": "CreatedAt",
+            "rid": "ri.DataladPointer.createdAt",
             "status": {
               "type": "active"
             },
@@ -1565,6 +1834,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastSynced": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastSynced",
+            "rid": "ri.DataladPointer.lastSynced",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DataladPointer.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "pointerPath": {
             "dataType": {
               "type": "string"
@@ -1577,12 +1870,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "remoteUrl": {
+          "remoteDataset": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RemoteUrl",
-            "rid": "ri.DataladPointer.remoteUrl",
+            "displayName": "RemoteDataset",
+            "rid": "ri.DataladPointer.remoteDataset",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DataladPointer.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1623,7 +1928,7 @@
     "StorageLocation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1632,20 +1937,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "collectionRecord",
+          "apiName": "dataladPointers",
           "cardinality": "ONE",
-          "displayName": "collectionRecord",
+          "displayName": "dataladPointers",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CollectionRecord.collection-has-storage-location.StorageLocation",
-          "objectTypeApiName": "CollectionRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "dataEntries",
-          "cardinality": "MANY",
-          "displayName": "dataEntries",
-          "linkTypeRid": "ri.StorageLocation.storage-location-has-data-entry.DataLocationEntry",
-          "objectTypeApiName": "DataLocationEntry",
+          "linkTypeRid": "ri.DataladPointer.datalad-pointer-resolves-storage.StorageLocation",
+          "objectTypeApiName": "DataladPointer",
           "status": "ACTIVE"
         }
       ],
@@ -1653,7 +1950,7 @@
         "aliases": [],
         "apiName": "StorageLocation",
         "datasources": [],
-        "description": "A physical or logical storage location on yataverse.com awai fs where collection data is persisted.",
+        "description": "An abstract representation of a physical or logical storage backend used by the collection pipeline.",
         "displayName": "Storage Location",
         "icon": {
           "color": "#2D72D2",
@@ -1663,12 +1960,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cid": {
+          "backendType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Cid",
-            "rid": "ri.StorageLocation.cid",
+            "displayName": "BackendType",
+            "rid": "ri.StorageLocation.backendType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StorageLocation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capacityBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CapacityBytes",
+            "rid": "ri.StorageLocation.capacityBytes",
             "status": {
               "type": "active"
             },
@@ -1735,36 +2056,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncedAt": {
+          "isOnline": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.StorageLocation.lastSyncedAt",
+            "displayName": "IsOnline",
+            "rid": "ri.StorageLocation.isOnline",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "locationPath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LocationPath",
-            "rid": "ri.StorageLocation.locationPath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StorageLocation.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sizeBytes": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SizeBytes",
-            "rid": "ri.StorageLocation.sizeBytes",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StorageLocation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1777,6 +2098,18 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.StorageLocation.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "usedBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "UsedBytes",
+            "rid": "ri.StorageLocation.usedBytes",
             "status": {
               "type": "active"
             },
@@ -1801,54 +2134,374 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "ValidationDigest": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "collectionRecords",
+          "cardinality": "ONE",
+          "displayName": "collectionRecords",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CollectionRecord.collection-validated-by-digest.ValidationDigest",
+          "objectTypeApiName": "CollectionRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ValidationDigest",
+        "datasources": [],
+        "description": "A SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE for collection integrity.",
+        "displayName": "Validation Digest",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ValidationDigest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.ValidationDigest.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ValidationDigest.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "digestHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DigestHash",
+            "rid": "ri.ValidationDigest.digestHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.ValidationDigest.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ValidationDigest.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.ValidationDigest.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.ValidationDigest.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isValid": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsValid",
+            "rid": "ri.ValidationDigest.isValid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ValidationDigest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ValidationDigest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.ValidationDigest.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.ValidationDigest.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ValidationDigest",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiCollectionDashboardGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiCollectionDashboardGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-collection-dashboard-to-repository-anchor.CollectionRecord",
+          "objectTypeApiName": "CollectionRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiCollectionDashboardDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiCollectionDashboardDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-collection-dashboard-to-canonical-parent.CollectionRecord",
+          "objectTypeApiName": "CollectionRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGlobalCollectionDashboard",
-    "description": "Ontology for tracking the state of itonami collection activities across the AWAI-3618 Ontology Collector program, including collection records, storage locations, and data provenance pointers.",
-    "displayName": "Itonami Collection Dashboard",
+    "description": "Ontology for tracking, verifying, and visualizing the global collection status of the itonami dapp across distributed storage locations.",
+    "displayName": "Itonami Global Collection Dashboard",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-global-collection-dash-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -17,23 +17,32 @@ import type {
 
 export namespace DashboardSnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isStale'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'snapshotTimestamp'
     | 'totalCollections'
-    | 'totalItems'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedRatio';
 
   export interface Links {
     readonly coveredCollections: CollectionRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,6 +82,18 @@ export namespace DashboardSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SnapshotTimestamp'
      */
     readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
@@ -85,12 +106,6 @@ export namespace DashboardSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'TotalItems'
-     */
-    readonly totalItems: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -100,6 +115,12 @@ export namespace DashboardSnapshot {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedRatio'
+     */
+    readonly verifiedRatio: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface DashboardSnapshot extends $ObjectTypeDefinition {
     strictProps: DashboardSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DashboardSnapshot';
-    description: 'A static snapshot of the collection dashboard state rendered in the Tauri dapp frontend.';
+    description: 'A point-in-time capture of the global collection state rendered by the Tauri frontend.';
     displayName: 'Dashboard Snapshot';
     icon: {
       type: 'blueprint';
@@ -139,10 +160,10 @@ export interface DashboardSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       coveredCollections: $ObjectMetadata.Link<CollectionRecord, true>;
@@ -151,6 +172,12 @@ export interface DashboardSnapshot extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,6 +217,18 @@ export interface DashboardSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SnapshotTimestamp'
        */
       snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -202,12 +241,6 @@ export interface DashboardSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TotalItems'
-       */
-      totalItems: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -217,6 +250,12 @@ export interface DashboardSnapshot extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedRatio'
+       */
+      verifiedRatio: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.DashboardSnapshot';
     status: 'ACTIVE';
