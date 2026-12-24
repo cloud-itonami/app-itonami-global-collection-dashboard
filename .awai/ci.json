@@ -1,6 +1,6 @@
 {
   "schema": "awai-repo-ci.v1",
-  "image": "awai-ci-node24:20261216",
+  "image": "awai-ci-android:20261224",
   "jobs": [
     {
       "id": "test",
@@ -26,6 +26,19 @@
           "id": "osdk-check",
           "run": "pnpm run check",
           "timeoutSec": 900
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "install": [
+        "cargo fetch --locked --manifest-path app/src-tauri/Cargo.toml"
+      ],
+      "steps": [
+        {
+          "id": "cargo-check",
+          "run": "cargo check --locked --offline --manifest-path app/src-tauri/Cargo.toml",
+          "timeoutSec": 1800
         }
       ]
     }
